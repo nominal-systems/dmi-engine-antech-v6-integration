@@ -12,7 +12,7 @@ describe('AntechV6Controller', () => {
 
   let antechV6Service: { createOrder: jest.Mock }
   let controller: AntechV6Controller
-  let logged: string[]
+  let logged: Array<{ level: string; message: string }>
 
   beforeEach(() => {
     antechV6Service = { createOrder: jest.fn() }
@@ -20,7 +20,7 @@ describe('AntechV6Controller', () => {
     logged = []
     for (const level of levels) {
       jest.spyOn(Logger.prototype, level).mockImplementation((...args: unknown[]) => {
-        logged.push(args.map((arg) => String(arg)).join(' '))
+        logged.push({ level, message: args.map((arg) => String(arg)).join(' ') })
       })
     }
   })
@@ -47,9 +47,9 @@ describe('AntechV6Controller', () => {
         })
 
         expect(logged).toHaveLength(1)
-        expect(logged[0]).toContain(clinicAccessionId)
-        expect(logged[0]).not.toContain(accessToken)
-        expect(logged[0]).not.toContain('accessToken=')
+        expect(logged[0].message).toContain(clinicAccessionId)
+        expect(logged[0].message).not.toContain(accessToken)
+        expect(logged[0].message).not.toContain('accessToken=')
       },
     )
 
@@ -63,7 +63,12 @@ describe('AntechV6Controller', () => {
 
       const response = await createOrder(reply)
 
-      expect(logged).toEqual([`Antech V6 pre-order placed. ClinicAccessionID=${clinicAccessionId}`])
+      expect(logged).toEqual([
+        {
+          level: 'log',
+          message: `Antech V6 pre-order placed. ClinicAccessionID=${clinicAccessionId}`,
+        },
+      ])
       expect(response).toBe(reply)
       expect(response.submissionUri).toBe(submissionUri)
     })
