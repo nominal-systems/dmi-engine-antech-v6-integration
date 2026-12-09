@@ -10,9 +10,10 @@ const DEFAULT_HTTP_TIMEOUT_MS = 60000
 // Node timers cap at 2^31-1 ms; anything larger fires after 1 ms.
 const MAX_TIMEOUT_MS = 2 ** 31 - 1
 
-// How long a call to Antech may take, in milliseconds: ANTECH_V6_HTTP_TIMEOUT_MS, or 60 s when it is
-// unset or not a positive number (axios takes 0 or NaN as no timeout at all, and throws on a
-// negative one).
+// How long a call to Antech may take, in milliseconds: ANTECH_V6_HTTP_TIMEOUT_MS. 60 s when it is
+// unset or empty, and, with a warning, when it is not a whole number from 1 to 2^31-1 written in
+// digits: axios takes 0 or NaN as no timeout at all, cuts a fraction down to a whole number (0.5 to 0),
+// and throws on a negative one.
 export function httpTimeoutFromEnv(): number {
   const raw = process.env.ANTECH_V6_HTTP_TIMEOUT_MS
   if (raw === undefined || raw.trim() === '') {
@@ -20,7 +21,7 @@ export function httpTimeoutFromEnv(): number {
   }
 
   const value = Number(raw)
-  if (Number.isFinite(value) && value > 0 && value <= MAX_TIMEOUT_MS) {
+  if (/^\d+$/.test(raw.trim()) && value > 0 && value <= MAX_TIMEOUT_MS) {
     return value
   }
 
@@ -35,8 +36,12 @@ export function httpTimeoutFromEnv(): number {
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    HttpModule.register({
-      timeout: httpTimeoutFromEnv(),
+    // Read when the module is built rather than when this file loads, so that it sees any .env file
+    // the application's ConfigModule loads, wherever that module sits.
+    HttpModule.registerAsync({
+      useFactory: () => ({
+        timeout: httpTimeoutFromEnv(),
+      }),
     }),
     ClientsModule.registerAsync([
       {
