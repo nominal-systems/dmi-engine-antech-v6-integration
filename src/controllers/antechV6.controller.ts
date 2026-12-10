@@ -62,8 +62,9 @@ export class AntechV6Controller
       metadata,
     )
     if (orderCreatedResponse.status === OrderStatus.WAITING_FOR_INPUT) {
+      // Not the submissionUri: it carries the access token that signs the test guide in.
       this.logger.log(
-        `Antech V6 pre-order placed. Finalize it at: ${orderCreatedResponse.submissionUri}`,
+        `Antech V6 pre-order placed. ClinicAccessionID=${orderCreatedResponse.requisitionId}`,
       )
     } else if (orderCreatedResponse.status === OrderStatus.SUBMITTED) {
       this.logger.log(
