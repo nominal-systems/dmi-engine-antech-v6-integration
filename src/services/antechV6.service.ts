@@ -251,16 +251,10 @@ export class AntechV6Service extends BaseProviderService<AntechV6MessageData> {
   }
 
   getOrder(payload: IdPayload, metadata: AntechV6MessageData): Promise<Order> {
-    console.log('getOrder()') // TODO(gb): remove trace
-    console.log(`payload= ${JSON.stringify(payload, null, 2)}`) // TODO(gb): remove trace
-    console.log(`metadata= ${JSON.stringify(metadata, null, 2)}`) // TODO(gb): remove trace
     throw new Error('getOrder() not implemented.')
   }
 
   getOrderResult(payload: IdPayload, metadata: AntechV6MessageData): Promise<Result> {
-    console.log('getOrderResult()') // TODO(gb): remove trace
-    console.log(`payload= ${JSON.stringify(payload, null, 2)}`) // TODO(gb): remove trace
-    console.log(`metadata= ${JSON.stringify(metadata, null, 2)}`) // TODO(gb): remove trace
     throw new Error('getOrderResult() not implemented.')
   }
 
@@ -303,16 +297,10 @@ export class AntechV6Service extends BaseProviderService<AntechV6MessageData> {
   }
 
   getServiceByCode(payload: ServiceCodePayload, metadata: AntechV6MessageData): Promise<Service> {
-    console.log('getServiceByCode()') // TODO(gb): remove trace
-    console.log(`payload= ${JSON.stringify(payload, null, 2)}`) // TODO(gb): remove trace
-    console.log(`metadata= ${JSON.stringify(metadata, null, 2)}`) // TODO(gb): remove trace
     throw new Error('Method not implemented.')
   }
 
   getDevices(payload: NullPayloadPayload, metadata: AntechV6MessageData): Promise<Device[]> {
-    console.log('getDevices()') // TODO(gb): remove trace
-    console.log(`payload= ${JSON.stringify(payload, null, 2)}`) // TODO(gb): remove trace
-    console.log(`metadata= ${JSON.stringify(metadata, null, 2)}`) // TODO(gb): remove trace
     throw new Error('Method not implemented.')
   }
 
@@ -445,9 +433,6 @@ export class AntechV6Service extends BaseProviderService<AntechV6MessageData> {
   }
 
   createRequisitionId(payload: NullPayloadPayload, metadata: AntechV6MessageData): string {
-    console.log('createRequisitionId()') // TODO(gb): remove trace
-    console.log(`payload= ${JSON.stringify(payload, null, 2)}`) // TODO(gb): remove trace
-    console.log(`metadata= ${JSON.stringify(metadata, null, 2)}`) // TODO(gb): remove trace
     throw new Error('Method not implemented.')
   }
 
