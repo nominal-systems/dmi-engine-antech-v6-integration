@@ -119,6 +119,25 @@ export function sanitizeName(name: string, maxLength: number): string {
   return fitted.length > maxLength ? fitted.slice(0, maxLength).trimEnd() : fitted
 }
 
+/**
+ * Drops parentheses and their content, which practices use for nicknames (`(Annie) Lee` -> `Lee`).
+ * The content stays when no letter Antech accepts would be left without it (`(Lee)` -> `Lee`), and
+ * an unmatched parenthesis is dropped alone. A name without parentheses comes back unchanged.
+ */
+export function removeParentheses(name: string): string {
+  if (!/[()]/.test(name)) return name
+
+  let outside = name
+  let previous: string
+  do {
+    previous = outside
+    outside = outside.replace(/\([^()]*\)/g, ' ') // innermost pairs first, so nested ones go too
+  } while (outside !== previous)
+
+  const hasLetter = /[A-Za-z]/.test(outside.normalize('NFD')) // NFD: an accented letter counts
+  return (hasLetter ? outside : name).replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 export function generateClinicAccessionId(clinicId: string, pimsId: string): string {
   if (clinicId === undefined) {
     throw new AntechV6ApiException('Error while generating a Clinic Accession ID', 400, {

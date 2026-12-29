@@ -203,6 +203,32 @@ describe('AntechV6Mapper', () => {
       expect(result.PetName).toBe('Rex Jr-')
     })
 
+    it('should remove parentheses and their content from client names only', () => {
+      const payloadWithParentheses = {
+        ...payload,
+        patient: { ...payload.patient, name: 'Rex (2)' },
+        client: { ...payload.client, firstName: 'Robert (Bob)', lastName: '(Nickname) Smith' },
+        veterinarian: { ...payload.veterinarian, firstName: 'Ann (A)', lastName: 'Lee (DVM)' },
+      } as unknown as CreateOrderPayload
+
+      const result = mapper.mapCreateOrderPayload(payloadWithParentheses, metadataMock)
+      expect(result.ClientFirstName).toBe('Robert')
+      expect(result.ClientLastName).toBe('Smith')
+      expect(result.DoctorFirstName).toBe('Ann -A-')
+      expect(result.DoctorLastName).toBe('Lee -DVM-')
+      expect(result.PetName).toBe('Rex -2-')
+    })
+
+    it('should remove parentheses before truncating a client name', () => {
+      const payloadLongWithParentheses = {
+        ...payload,
+        client: { ...payload.client, lastName: '(A long nickname) Montgomery Smith' },
+      } as unknown as CreateOrderPayload
+
+      const result = mapper.mapCreateOrderPayload(payloadLongWithParentheses, metadataMock)
+      expect(result.ClientLastName).toBe('Montgomery Smith')
+    })
+
     it('should truncate every name to the length Antech accepts', () => {
       const payloadWithLongNames = {
         ...payload,
