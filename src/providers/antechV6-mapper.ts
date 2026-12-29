@@ -54,6 +54,7 @@ import {
   isOrphanResult,
   mapPatientSex,
   mapTestCodeResultStatus,
+  removeParentheses,
   sanitizeName,
 } from '../common/utils/mapper-utils'
 import { DEFAULT_PET_SPECIES } from '../constants/default-pet-species'
@@ -283,10 +284,10 @@ export class AntechV6Mapper {
     return {
       ClientID: this.getIdFromIdentifier(PimsIdentifiers.ClientID, client.identifier) || client.id,
       ClientFirstName: client.firstName
-        ? sanitizeName(client.firstName.trim(), NAME_MAX_LENGTH.ClientFirstName)
+        ? sanitizeName(removeParentheses(client.firstName.trim()), NAME_MAX_LENGTH.ClientFirstName)
         : '',
       ClientLastName: client.lastName
-        ? sanitizeName(client.lastName.trim(), NAME_MAX_LENGTH.ClientLastName)
+        ? sanitizeName(removeParentheses(client.lastName.trim()), NAME_MAX_LENGTH.ClientLastName)
         : '',
       // TODO(gb): extract client address
       // TODO(gb): extract client contact

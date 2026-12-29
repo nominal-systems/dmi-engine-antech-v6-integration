@@ -1,4 +1,4 @@
-import { extractPetAge, extractPetWeight, sanitizeName } from './mapper-utils'
+import { extractPetAge, extractPetWeight, removeParentheses, sanitizeName } from './mapper-utils'
 import { DEFAULT_PET_AGE } from '../../constants/default-pet-age'
 import * as moment from 'moment'
 import { OrderPatient } from '@nominal-systems/dmi-engine-common'
@@ -144,6 +144,44 @@ describe('MapperUtils', () => {
         weightUnits: 'kg',
       }
       expect(extractPetWeight(patient as OrderPatient)).toEqual({})
+    })
+  })
+
+  describe('removeParentheses()', () => {
+    it('should leave a name without parentheses unchanged', () => {
+      expect(removeParentheses("  Mary-Kate  O'Brien ")).toBe("  Mary-Kate  O'Brien ")
+      expect(removeParentheses('')).toBe('')
+    })
+
+    it('should remove parentheses and their content', () => {
+      expect(removeParentheses('(Nickname) Smith')).toBe('Smith')
+      expect(removeParentheses('Robert (Bob)')).toBe('Robert')
+      expect(removeParentheses('Smith(Jones)')).toBe('Smith')
+      expect(removeParentheses('(Bob) Smith (DVM)')).toBe('Smith')
+    })
+
+    it('should keep the words around the parentheses one space apart', () => {
+      expect(removeParentheses('Mary (Annie) Lee')).toBe('Mary Lee')
+      expect(removeParentheses('Mary(Annie)Lee')).toBe('Mary Lee')
+    })
+
+    it('should remove nested parentheses', () => {
+      expect(removeParentheses('Smith (Jones (Jr) III)')).toBe('Smith')
+    })
+
+    it('should keep the content when no letter Antech accepts would be left', () => {
+      expect(removeParentheses('(Smith)')).toBe('Smith')
+      expect(removeParentheses('(Smith) 2')).toBe('Smith 2')
+      expect(removeParentheses('김 (Kim)')).toBe('김 Kim')
+    })
+
+    it('should count an accented letter as a letter', () => {
+      expect(removeParentheses('É (Smith)')).toBe('É')
+    })
+
+    it('should remove an unmatched parenthesis and keep the text', () => {
+      expect(removeParentheses('Smith (Jones')).toBe('Smith Jones')
+      expect(removeParentheses('Smith) Jones')).toBe('Smith Jones')
     })
   })
 
